@@ -7,25 +7,65 @@ class Program
     // Пример: CountSubject(расписание, "Математика") → 3
     static int CountSubject(Lesson[] lessons, string subject)
     {
-        // TODO: напишите решение здесь
-        return 0;
+        int count = 0;
+        foreach (Lesson lesson in lessons)
+        {
+            if (lesson.Subject == subject)
+                count++;
+        }
+        return count;
     }
 
     // 2) День (1–6), в который больше всего пар. Если таких дней несколько — самый ранний.
     //    Если пар нет совсем — 0.
     static int BusiestDay(Lesson[] lessons)
     {
-        // TODO: напишите решение здесь
-        return 0;
+        int best = 0;
+        int bestCount = 0;
+        for (int day = 1; day <= 6; day++)
+        {
+            int count = 0;
+            foreach (Lesson lesson in lessons)
+            {
+                if (lesson.Day == day)
+                    count++;
+            }
+            if (count > bestCount)
+            {
+                bestCount = count;
+                best = day;
+            }
+        }
+        return best;
     }
 
     // 3) Сколько «окон» в день day: свободных пар между первой и последней парой этого дня.
     //    Пары 1, 3 и 6 → окна 2, 4, 5 → 3. Если в этот день пар нет — 0.
     static int Windows(Lesson[] lessons, int day)
     {
-        // TODO: напишите решение здесь
-        return 0;
+        bool[] has = new bool[7];
+        int first = 0, last = 0;
+        foreach (Lesson lesson in lessons)
+        {
+            if (lesson.Day == day)
+            {
+                has[lesson.Pair] = true;
+                if (first == 0 || lesson.Pair < first) first = lesson.Pair;
+                if (lesson.Pair > last) last = lesson.Pair;
+            }
+        }
+        if (first == 0)
+            return 0;
+    
+        int windows = 0;
+        for (int pair = first; pair <= last; pair++)
+        {
+            if (!has[pair])
+                windows++;
+        }
+        return windows;
     }
+
 
     // 4) Строка расписания на день: название дня, двоеточие и пары по порядку номеров через "; ".
     //    Каждая пара — как её печатает Lesson.ToString(). Если пар нет — "<день>: нет пар".
@@ -33,8 +73,22 @@ class Program
     // Пример: "Сб: 2) Физическая культура, спортзал; 3) Математика, 214"
     static string DayLine(Lesson[] lessons, int day)
     {
-        // TODO: напишите решение здесь
-        return "";
+        string line = DayNames[day] + ":";
+        bool any = false;
+        for (int pair = 1; pair <= 6; pair++)
+        {
+            foreach (Lesson lesson in lessons)
+            {
+                if (lesson.Day == day && lesson.Pair == pair)
+                {
+                    line += (any ? "; " : " ") + lesson.ToString();
+                    any = true;
+                }
+            }
+        }
+        if (!any)
+            line += " нет пар";
+        return line;
     }
 
     static void Main(string[] args)
